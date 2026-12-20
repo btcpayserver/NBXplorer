@@ -10,6 +10,7 @@ namespace NBXplorer
 			NetworkType = networkType;
 			InitArgoneum(networkType);
 			InitBitcoin(networkType);
+			InitMaza(networkType);
 			InitBitcore(networkType);
 			InitLitecoin(networkType);
 			InitDogecoin(networkType);
