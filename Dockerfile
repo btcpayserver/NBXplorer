@@ -7,7 +7,7 @@ RUN cd NBXplorer && dotnet restore && cd ..
 COPY . .
 RUN cd NBXplorer && \
     dotnet publish --output /app/ --configuration Release
-# With SOURCE_DATE_EPOCH set, the same commit gives the same image: replace the build times that dotnet publish writes
+# With SOURCE_DATE_EPOCH set, the same commit gives the same image per platform: replace the build times that dotnet publish writes
 ARG SOURCE_DATE_EPOCH
 RUN if [ -n "$SOURCE_DATE_EPOCH" ]; then \
       sed -i -E "s/(\"Last-Modified\",\"Value\":\")[^\"]*/\1$(LC_ALL=C date -u -d "@$SOURCE_DATE_EPOCH" '+%a, %d %b %Y %H:%M:%S GMT')/g" /app/NBXplorer.staticwebassets.endpoints.json; \
