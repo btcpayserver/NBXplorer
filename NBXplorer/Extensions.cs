@@ -74,6 +74,15 @@ namespace NBXplorer
 		{
 			return money is AssetMoney am && am == NBXplorerNetwork.UnknownAssetMoney;
 		}
+		internal static IMoney ReadMoney(this NBXplorerNetwork network, string assetId, long value)
+		{
+			// On Elements a missing asset ID means the asset is unknown, even for an explicit quantity.
+			if (!network.IsElement && assetId == string.Empty)
+				return Money.Satoshis(value);
+			if (string.IsNullOrWhiteSpace(assetId) || !uint256.TryParse(assetId.Trim(), out var id))
+				id = NBXplorerNetwork.UnknownAssetMoney.AssetId;
+			return new AssetMoney(id, value);
+		}
 		internal static void AddRange<T>(this HashSet<T> hashset, IEnumerable<T> elements)
 		{
 			foreach (var el in elements)
