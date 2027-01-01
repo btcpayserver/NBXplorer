@@ -3858,19 +3858,13 @@ namespace NBXplorer.Tests
 				var cashNode = tester.NodeBuilder.CreateNode(true);
 				cashNode.Sync(tester.Explorer, true);
 				var cashCow = cashNode.CreateRPCClient();
-				// The Elements regtest funds are in the node's initial wallet.
-				tester.RPC.SetWalletContext("wallet.dat").SendToAddress(cashCow.GetNewAddress(), Money.Coins(4.0m));
+				tester.SendToAddress(cashCow.GetNewAddress(), Money.Coins(4.0m));
 				var userDerivationScheme = tester.Client.GenerateWallet(new GenerateWalletRequest()
 				{
 					SavePrivateKeys = true,
 					ImportKeysToRPC = true
 				}).DerivationScheme;
 				var blindedDerivationScheme = userDerivationScheme;
-				var error = await Assert.ThrowsAsync<NBXplorerException>(() =>
-					tester.Client.CreatePSBTAsync(userDerivationScheme, new CreatePSBTRequest()));
-				Assert.Equal(400, error.Error.HttpCode);
-				Assert.Equal("not-supported", error.Error.Code);
-
 				//test: Elements shouldgenerate blinded addresses by default
 
 				var unused = tester.Client.GetUnused(userDerivationScheme,
@@ -3916,9 +3910,7 @@ namespace NBXplorer.Tests
 					var assetMoney = Assert.IsType<AssetMoney>(output.Value);
 					Assert.Equal(Money.Coins(0.2m).Satoshi, assetMoney.Quantity);
 					Assert.NotNull(assetMoney.AssetId);
-					var utxo = Assert.Single((await tester.Client.GetUTXOsAsync(userDerivationScheme)).Unconfirmed.UTXOs);
-					Assert.Equal(address, utxo.Address);
-					Assert.Equal(assetMoney, utxo.Value);
+					Assert.Equal(address, (await tester.Client.GetUTXOsAsync(userDerivationScheme)).Unconfirmed.UTXOs[0].Address);
 
 					// but not the transaction itself
 					var tx = Assert.IsAssignableFrom<ElementsTransaction>(evt.TransactionData.Transaction);

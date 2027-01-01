@@ -28,8 +28,6 @@ namespace NBXplorer.Controllers
 			if (body == null)
 				throw new ArgumentNullException(nameof(body));
 			var network = trackedSourceContext.Network;
-			if (network.IsElement)
-				throw new NBXplorerError(400, "not-supported", "PSBT creation is not supported on Elements networks").AsException();
 			CreatePSBTRequest request = network.ParseJObject<CreatePSBTRequest>(body);
 
 			var psbtVersion = request.PSBTVersion switch

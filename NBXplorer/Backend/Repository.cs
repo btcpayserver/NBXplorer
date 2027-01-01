@@ -856,7 +856,8 @@ namespace NBXplorer.Backend
 				{
 					var matchedOutput = new MatchedOutput()
 					{
-						Value = Network.ReadMoney(utxo.asset_id, utxo.value),
+						Value = Network.IsElement ? new AssetMoney(uint256.Parse(utxo.asset_id), utxo.value)
+												  : Money.Satoshis(utxo.value),
 						ScriptPubKey = Script.FromHex(utxo.script),
 						KeyPath = utxo.keypath is string kp ? KeyPath.Parse(kp) : null,
 						KeyIndex = utxo.key_idx,
@@ -879,7 +880,7 @@ namespace NBXplorer.Backend
 						KeyPath = utxo.keypath is string kp ? KeyPath.Parse(kp) : null,
 						KeyIndex = utxo.key_idx,
 						ScriptPubKey = Script.FromHex(utxo.script),
-						Value = Network.ReadMoney(utxo.asset_id, utxo.value)
+						Value = Money.Satoshis(utxo.value)
 					});
 				}
 			}
