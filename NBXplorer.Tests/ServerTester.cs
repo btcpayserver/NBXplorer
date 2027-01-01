@@ -101,6 +101,9 @@ namespace NBXplorer.Tests
 					node.WhiteBind = true;
 				}
 				NodeBuilder.StartAll();
+				// Elements 0.21 defaults to legacy wallets, but NBXplorer imports descriptors.
+				if (CryptoCode == "LBTC" && CreateWallet)
+					Explorer.CreateRPCClient().CreateWallet("default", new CreateWalletOptions { Descriptors = true });
 
 				datadir = Path.Combine(_Directory, "explorer");
 				if (!KeepPreviousData && !LoadedData)

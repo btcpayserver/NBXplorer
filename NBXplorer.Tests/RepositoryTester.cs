@@ -11,15 +11,15 @@ namespace NBXplorer.Tests
 {
 	public class RepositoryTester : IDisposable
 	{
-		public static RepositoryTester Create(bool caching, [CallerMemberName]string name = null)
+		public static RepositoryTester Create(bool caching, [CallerMemberName]string name = null, string cryptoCode = "BTC")
 		{
-			return new RepositoryTester(name, caching);
+			return new RepositoryTester(name, caching, cryptoCode);
 		}
 
 		string _Name;
 		private RepositoryProvider _Provider;
 
-		RepositoryTester(string name, bool caching)
+		RepositoryTester(string name, bool caching, string cryptoCode)
 		{
 			_Name = name;
 			var conf = new Configuration.ExplorerConfiguration()
@@ -29,7 +29,7 @@ namespace NBXplorer.Tests
 													   {
 														   new Configuration.ChainConfiguration()
 														   {
-															   CryptoCode = "BTC",
+															   CryptoCode = cryptoCode,
 															   Rescan = false
 														   }
 													   },
@@ -52,7 +52,7 @@ namespace NBXplorer.Tests
 			_Provider = provider.GetService<RepositoryProvider>();
 			provider.GetRequiredService<HostedServices.DatabaseSetupHostedService>().StartAsync(default).GetAwaiter().GetResult();
 			_Provider.StartAsync(default).GetAwaiter().GetResult();
-			_Repository = _Provider.GetRepository(new NBXplorerNetworkProvider(ChainName.Regtest).GetFromCryptoCode("BTC"));
+			_Repository = _Provider.GetRepository(cryptoCode);
 		}
 
 		public void Dispose()

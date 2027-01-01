@@ -61,23 +61,12 @@ namespace NBXplorer.Controllers
 				unconfirmed = new MoneyBag();
 			foreach (var r in b)
 			{
-				if (r.asset_id == string.Empty)
-				{
-					confirmed += Money.Satoshis((long)r.confirmed_balance);
-					unconfirmed += Money.Satoshis((long)r.unconfirmed_balance - (long)r.confirmed_balance);
-					available += Money.Satoshis((long)r.available_balance);
-					total += Money.Satoshis((long)r.available_balance + (long)r.immature_balance);
-					immature += Money.Satoshis((long)r.immature_balance);
-				}
-				else
-				{
-					var assetId = uint256.Parse(r.asset_id);
-					confirmed += new AssetMoney(assetId, (long)r.confirmed_balance);
-					unconfirmed += new AssetMoney(assetId, (long)r.unconfirmed_balance - (long)r.confirmed_balance);
-					available += new AssetMoney(assetId, (long)r.available_balance);
-					total += new AssetMoney(assetId, (long)r.available_balance + (long)r.immature_balance);
-					immature += new AssetMoney(assetId, (long)r.immature_balance);
-				}
+				string assetId = r.asset_id;
+				confirmed += network.ReadMoney(assetId, (long)r.confirmed_balance);
+				unconfirmed += network.ReadMoney(assetId, (long)r.unconfirmed_balance - (long)r.confirmed_balance);
+				available += network.ReadMoney(assetId, (long)r.available_balance);
+				total += network.ReadMoney(assetId, (long)r.available_balance + (long)r.immature_balance);
+				immature += network.ReadMoney(assetId, (long)r.immature_balance);
 			}
 
 			var balance = new GetBalanceResponse()
@@ -137,6 +126,7 @@ namespace NBXplorer.Controllers
 				string tx_id,
 				int idx,
 				long value,
+				string asset_id,
 				string script,
 				string address,
 				string redeem,
@@ -146,7 +136,7 @@ namespace NBXplorer.Controllers
 				bool mempool,
 				bool input_mempool,
 				DateTime tx_seen_at)>(
-				$"SELECT blk_height, tx_id, wu.idx, value, script, {addrColumns}, {descriptorColumns}, mempool, input_mempool, seen_at " +
+				$"SELECT blk_height, tx_id, wu.idx, value, wu.asset_id, script, {addrColumns}, {descriptorColumns}, mempool, input_mempool, seen_at " +
 				$"FROM wallets_utxos wu{descriptorJoin} WHERE code=@code AND wallet_id=@walletId AND immature IS FALSE", new { code = network.CryptoCode, walletId = repo.GetWalletKey(trackedSource).wid }));
 			UTXOChanges changes = new UTXOChanges()
 			{
@@ -160,7 +150,7 @@ namespace NBXplorer.Controllers
 				{
 					Index = utxo.idx,
 					Timestamp = new DateTimeOffset(utxo.tx_seen_at),
-					Value = Money.Satoshis(utxo.value),
+					Value = network.ReadMoney(utxo.asset_id, utxo.value),
 					ScriptPubKey = Script.FromHex(utxo.script),
 					Redeem = utxo.redeem is null ? null : Script.FromHex(utxo.redeem),
 					TransactionHash = uint256.Parse(utxo.tx_id),
